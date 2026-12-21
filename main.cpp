@@ -188,6 +188,39 @@ public:
 	  string getCnic() const {return cnic;}  
    
    };
+   class Booking {
+    int id;
+    int userId;
+    string vehicleName;
+    string vehicleType;
+    double ratePerHour;
+    int hours;
+    bool returned;
+    time_t startTime;
+    time_t endTime;
+
+public:
+    Booking(int bid, int uid, string vName, string vType, double rate, int hrs, bool ret = false)
+        : id(bid), userId(uid), vehicleName(vName), vehicleType(vType),
+          ratePerHour(rate), hours(hrs), returned(ret),
+          startTime(0), endTime(static_cast<time_t>(hrs) * 3600) {}
+
+    int getId() const { return id; }
+    int getUserId() const { return userId; }
+    string getVehicleName() const { return vehicleName; }
+    string getVehicleType() const { return vehicleType; }
+    double getRatePerHour() const { return ratePerHour; }
+    int getHours() const { return hours; }
+    bool getReturned() const { return returned; }
+    time_t getStartTime() const { return startTime; }
+    time_t getEndTime() const { return endTime; }
+
+    void setReturned(bool r) { returned = r; }
+    void setTimes(time_t s, time_t e) {
+        startTime = s;
+        endTime = e;
+    }
+};
 // Muneeb: PreBooking (M-1) and Feedback (M-3) 
 // Classes 
 class PreBooking {
