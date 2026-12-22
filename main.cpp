@@ -1355,7 +1355,118 @@ void adminMenu() {
 // ==========================================
 // HAMZA'S FUNCTIONS
 // ==========================================
+void saveUsers() {
+    ofstream file("users.txt");
+    if (!file) throw runtime_error("Cannot open users.txt");
+    for (size_t i = 0; i < users.size(); i++) {
+        file << users[i]->getId() << '|' << users[i]->getName() << '|'
+             << users[i]->getPhone() << '|' << users[i]->getCnic() << '|'
+             << users[i]->getPassword() << '\n';
+    }
+}
 
+void loadUsers() {
+    ifstream file("users.txt");
+    if (!file) return;
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        string idStr, name, phone, cnic, pass;
+        if (!getline(ss, idStr, '|') || !getline(ss, name, '|') ||
+            !getline(ss, phone, '|') || !getline(ss, cnic, '|') ||
+            !getline(ss, pass)) continue;
+        try {
+            users.push_back(new User(stoi(idStr), name, phone, cnic, pass));
+        } catch (...) {
+            continue;
+        }
+    }
+}
+
+// readLine is a helper function made by Rehan
+void registerUser() {
+    string name = readLine("Full name: ");
+    string phone = readLine("Phone(11 digits): ");
+    if (!isDigits(phone, 11)) {
+        cout << "Invalid phone number.\n";
+        return;
+    }
+    string cnic = readLine("CNIC(13 digits ,no dashes):");
+    if (!isDigits(cnic, 13)) {
+        cout << "Invalid CNIC.\n";
+        return;
+    }
+    string pass = readLine("Create password: ");
+    int newId = (int)users.size() + 1;
+    users.push_back(new User(newId, name, phone, cnic, pass));
+    saveUsers();
+    cout << "Registered! Your User ID is:" << newId << endl;
+}
+
+// readNumber() is a helper function made by Rehan
+int loginUser() {
+    cout << "User ID: ";
+    int id = readNumber();
+    string pass = readLine("Password: ");
+    for (size_t i = 0; i < users.size(); i++) {
+        if (users[i]->getId() == id && users[i]->checkPassword(pass)) {
+            return id;
+        }
+    }
+    cout << "Wrong User id or password.\n";
+    return -1;
+}
+// ---- Hamza (H-4): Booking File Handling & Search ----
+void saveBookings() {
+    ofstream file("bookings.txt");
+    if (!file) throw runtime_error("Cannot open bookings.txt");
+    for (size_t i = 0; i < bookings.size(); i++) {
+        file << bookings[i]->getId() << '|'
+             << bookings[i]->getUserId() << '|'
+             << bookings[i]->getVehicleName() << '|'
+             << bookings[i]->getVehicleType() << '|'
+             << bookings[i]->getRatePerHour() << '|'
+             << bookings[i]->getHours() << '|'
+             << (bookings[i]->getReturned() ? 1 : 0) << '\n';
+    }
+}
+
+void loadBookings() {
+    ifstream file("bookings.txt");
+    if (!file) return;
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        string idStr, uidStr, vName, vType, rateStr, hrsStr, retStr;
+        if (!getline(ss, idStr, '|') || !getline(ss, uidStr, '|') ||
+            !getline(ss, vName, '|') || !getline(ss, vType, '|') ||
+            !getline(ss, rateStr, '|') || !getline(ss, hrsStr, '|') ||
+            !getline(ss, retStr)) continue;
+        try {
+            bookings.push_back(new Booking(
+                stoi(idStr), stoi(uidStr), vName, vType,
+                stod(rateStr), stoi(hrsStr), (stoi(retStr) == 1)
+            ));
+        } catch (...) {
+            continue;
+        }
+    }
+}
+
+Booking* findBooking(int id) {
+    for (size_t i = 0; i < bookings.size(); i++) {
+        if (bookings[i]->getId() == id) {
+            return bookings[i];
+        }
+    }
+    return nullptr;
+}
+
+void showShortage(string type) {
+    if (countAvailable(type) == 0) {
+        cout << "Sorry, no " << type << " available right now.\n";
+    }
+}
 
 // ==========================================
 // MUNEEB'S FUNCTIONS
