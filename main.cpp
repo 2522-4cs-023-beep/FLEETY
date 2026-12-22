@@ -1416,6 +1416,57 @@ int loginUser() {
     cout << "Wrong User id or password.\n";
     return -1;
 }
+// ---- Hamza (H-4): Booking File Handling & Search ----
+void saveBookings() {
+    ofstream file("bookings.txt");
+    if (!file) throw runtime_error("Cannot open bookings.txt");
+    for (size_t i = 0; i < bookings.size(); i++) {
+        file << bookings[i]->getId() << '|'
+             << bookings[i]->getUserId() << '|'
+             << bookings[i]->getVehicleName() << '|'
+             << bookings[i]->getVehicleType() << '|'
+             << bookings[i]->getRatePerHour() << '|'
+             << bookings[i]->getHours() << '|'
+             << (bookings[i]->getReturned() ? 1 : 0) << '\n';
+    }
+}
+
+void loadBookings() {
+    ifstream file("bookings.txt");
+    if (!file) return;
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        string idStr, uidStr, vName, vType, rateStr, hrsStr, retStr;
+        if (!getline(ss, idStr, '|') || !getline(ss, uidStr, '|') ||
+            !getline(ss, vName, '|') || !getline(ss, vType, '|') ||
+            !getline(ss, rateStr, '|') || !getline(ss, hrsStr, '|') ||
+            !getline(ss, retStr)) continue;
+        try {
+            bookings.push_back(new Booking(
+                stoi(idStr), stoi(uidStr), vName, vType,
+                stod(rateStr), stoi(hrsStr), (stoi(retStr) == 1)
+            ));
+        } catch (...) {
+            continue;
+        }
+    }
+}
+
+Booking* findBooking(int id) {
+    for (size_t i = 0; i < bookings.size(); i++) {
+        if (bookings[i]->getId() == id) {
+            return bookings[i];
+        }
+    }
+    return nullptr;
+}
+
+void showShortage(string type) {
+    if (countAvailable(type) == 0) {
+        cout << "Sorry, no " << type << " available right now.\n";
+    }
+}
 
 // ==========================================
 // MUNEEB'S FUNCTIONS
