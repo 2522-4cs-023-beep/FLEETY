@@ -1,0 +1,6 @@
+Bike 1 0 Honda 125
+Car 1 0 Toyota Corolla
+Rickshaw 1 0 Metro Rickshaw
+Van 1 0 Suzuki Van
+Loader 1 1000 Loader One
+Pickup 1 1000 Pickup One
