@@ -1467,6 +1467,103 @@ void showShortage(string type) {
         cout << "Sorry, no " << type << " available right now.\n";
     }
 }
+// ---- Hamza (H-5): Billing, Rent & Return ----
+double calculateBill(Booking* b) {
+    double baseFee = b->getRatePerHour() * b->getHours();
+    double insurance = calculateInsurance(baseFee);
+    return baseFee + insurance;
+}
+
+double calculatePenalty(Booking* b, int lateHours, double damage, bool lost) {
+    double penalty = 0;
+    if (lateHours > 0) {
+        penalty += lateHours * (b->getRatePerHour() * 1.5);
+    }
+    if (damage > 0) {
+        penalty += damage;
+    }
+    if (lost) {
+        penalty += b->getRatePerHour() * 50;
+    }
+    return penalty;
+}
+
+void printReceipt(Booking* b) {
+    double baseFee = b->getRatePerHour() * b->getHours();
+    double insurance = calculateInsurance(baseFee);
+    double security = getSecurityFee(b->getRatePerHour());
+    cout << "\n----- RECEIPT -----" << endl;
+    cout << "Booking ID: " << b->getId() << endl;
+    cout << "Vehicle: " << b->getVehicleName() << " (" << b->getVehicleType() << ")" << endl;
+    cout << "Hours: " << b->getHours() << " @ Rs " << b->getRatePerHour() << "/hr" << endl;
+    cout << "Base Fee: Rs " << baseFee << endl;
+    cout << "Insurance (10%): Rs " << insurance << endl;
+    cout << "Security Deposit (refundable): Rs " << security << endl;
+    cout << "Total Payable Now: Rs " << (baseFee + insurance + security) << endl;
+    cout << "-------------------\n" << endl;
+}
+
+void rentVehicle(int userId) {
+    string type = fixCase(readLine("Type (Bike, Car, Rickshaw, Van, Loader, Pickup): "));
+    if (countAvailable(type) == 0) {
+        showShortage(type);
+        return;
+    }
+    showVehicles(type, true);
+    string name = readLine("Enter exact vehicle name to rent: ");
+    int idx = findVehicle(name);
+    if (idx == -1 || vehicles[idx]->getType() != type || !vehicles[idx]->getAvailable()) {
+        cout << "Vehicle not available.\n";
+        return;
+    }
+    cout << "How many hours? ";
+    int hours = readNumber();
+    if (hours <= 0) {
+        cout << "Hours must be more than 0.\n";
+        return;
+    }
+    int newId = (int)bookings.size() + 1;
+    Booking* b = new Booking(newId, userId, name, type, vehicles[idx]->getRatePerHour(), hours, false);
+    bookings.push_back(b);
+    setStatus(name, false);
+    saveBookings();
+    printReceipt(b);
+}
+
+void returnVehicle(int userId) {
+    cout << "Enter Booking ID to return: ";
+    int id = readNumber();
+    Booking* b = findBooking(id);
+    if (!b || b->getUserId() != userId || b->getReturned()) {
+        cout << "Active booking not found.\n";
+        return;
+    }
+    cout << "Late hours (0 if on time): ";
+    int lateHours = readNumber();
+    cout << "Damage cost (0 if none): ";
+    int damage = readNumber();
+    bool lost = askYesNo("Is the vehicle lost? (y/n): ");
+
+    double bill = calculateBill(b);
+    double penalty = calculatePenalty(b, lateHours, damage, lost);
+    double security = getSecurityFee(b->getRatePerHour());
+    double finalTotal = bill + penalty;
+
+    b->setReturned(true);
+    if (!lost) {
+        setStatus(b->getVehicleName(), true);
+    }
+    saveBookings();
+    addIncome(finalTotal);
+
+    cout << "\n----- RETURN SUMMARY -----" << endl;
+    cout << "Rental + Insurance: Rs " << bill << endl;
+    cout << "Penalty: Rs " << penalty << endl;
+    cout << "Security Refund: Rs " << security << endl;
+    cout << "Final Income Recorded: Rs " << finalTotal << endl;
+    cout << "--------------------------\n" << endl;
+}
+
 
 // ==========================================
 // MUNEEB'S FUNCTIONS
