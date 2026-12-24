@@ -1,0 +1,6 @@
+Bike 200
+Car 500
+Rickshaw 300
+Van 800
+Loader 900
+Pickup 1001
