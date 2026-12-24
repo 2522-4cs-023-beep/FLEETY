@@ -1564,6 +1564,48 @@ void returnVehicle(int userId) {
     cout << "--------------------------\n" << endl;
 }
 
+// ---- Hamza (H-1): User & Main Menus ----
+void userMenu(int userId) {
+    int choice = -1;
+    while (choice != 0) {
+        cout << "\n--- User Menu ---" << endl;
+        cout << "1 Show available vehicles" << endl;
+        cout << "2 Rent a vehicle" << endl;
+        cout << "3 Return a vehicle" << endl;
+        cout << "4 Pre-book a vehicle" << endl;
+        cout << "5 Give feedback" << endl;
+        cout << "0 Logout" << endl;
+        cout << "Choice: ";
+        choice = readNumber();
+        if (choice == 1) showVehicles("All", true);
+        else if (choice == 2) rentVehicle(userId);
+        else if (choice == 3) returnVehicle(userId);
+        else if (choice == 4) preBook(userId);
+        else if (choice == 5) giveFeedback(userId);
+        else if (choice != 0) cout << "Wrong choice.\n";
+    }
+}
+
+void mainMenu() {
+    int choice = -1;
+    while (choice != 0) {
+        cout << "\n=== VEHICLE RENTAL SYSTEM ===" << endl;
+        cout << "1 Register" << endl;
+        cout << "2 User Login" << endl;
+        cout << "3 Admin Login" << endl;
+        cout << "0 Exit" << endl;
+        cout << "Choice: ";
+        choice = readNumber();
+        if (choice == 1) registerUser();
+        else if (choice == 2) {
+            int uid = loginUser();
+            if (uid != -1) userMenu(uid);
+        }
+        else if (choice == 3) adminLogin();
+        else if (choice == 0) cout << "Goodbye!\n";
+        else cout << "Wrong choice.\n";
+    }
+}
 
 // ==========================================
 // MUNEEB'S FUNCTIONS
